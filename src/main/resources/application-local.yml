@@ -1,0 +1,22 @@
+kafka:
+  bootstrap-servers: localhost:9092
+
+activemq:
+  broker-url: tcp://localhost:61616
+  user: admin
+  password: admin
+
+integration:
+  pipelines:
+    - id: orders-local
+      enabled: true
+      kafka-topic: orders.incoming
+      kafka-group-id: kafka2activemq-local
+      active-mq-destination: orders.enriched
+      throttle:
+        max-messages: 50
+        period-ms: 1000
+      retry:
+        max-redeliveries: 5
+        redelivery-delay-ms: 1000
+        back-off-multiplier: 2.0

@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: kafka2activemq
+
+camel:
+  component:
+    kafka:
+      brokers: ${kafka.bootstrap-servers}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+integration:
+  pipelines: []

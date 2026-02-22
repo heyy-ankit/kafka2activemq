@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kafka2activemq
+description: Helm chart for kafka2activemq Spring Boot + Camel bridge
+type: application
+version: 0.1.0
+appVersion: "0.0.1"

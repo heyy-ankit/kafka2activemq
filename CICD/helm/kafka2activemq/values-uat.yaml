@@ -1,0 +1,25 @@
+profile:
+  name: uat
+  version: "uat-1.0.0"
+
+image:
+  tag: "uat-1.0.0"
+
+appConfig:
+  kafkaBootstrapServers: "kafka.uat.svc.cluster.local:9092"
+  activeMq:
+    brokerUrl: "tcp://activemq.uat.svc.cluster.local:61616"
+  integration:
+    pipelines:
+      - id: orders-uat
+        enabled: true
+        kafkaTopic: orders.incoming.uat
+        kafkaGroupId: kafka2activemq-uat
+        activeMqDestination: orders.enriched.uat
+        throttle:
+          maxMessages: 70
+          periodMs: 1000
+        retry:
+          maxRedeliveries: 7
+          redeliveryDelayMs: 1500
+          backOffMultiplier: 2.0

@@ -1,0 +1,25 @@
+profile:
+  name: dev
+  version: "dev-1.0.0"
+
+image:
+  tag: "dev-1.0.0"
+
+appConfig:
+  kafkaBootstrapServers: "kafka.dev.svc.cluster.local:9092"
+  activeMq:
+    brokerUrl: "tcp://activemq.dev.svc.cluster.local:61616"
+  integration:
+    pipelines:
+      - id: orders-dev
+        enabled: true
+        kafkaTopic: orders.incoming.dev
+        kafkaGroupId: kafka2activemq-dev
+        activeMqDestination: orders.enriched.dev
+        throttle:
+          maxMessages: 100
+          periodMs: 1000
+        retry:
+          maxRedeliveries: 5
+          redeliveryDelayMs: 1000
+          backOffMultiplier: 2.0

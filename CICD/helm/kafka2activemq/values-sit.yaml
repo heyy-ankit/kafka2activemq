@@ -1,0 +1,25 @@
+profile:
+  name: sit
+  version: "sit-1.0.0"
+
+image:
+  tag: "sit-1.0.0"
+
+appConfig:
+  kafkaBootstrapServers: "kafka.sit.svc.cluster.local:9092"
+  activeMq:
+    brokerUrl: "tcp://activemq.sit.svc.cluster.local:61616"
+  integration:
+    pipelines:
+      - id: orders-sit
+        enabled: true
+        kafkaTopic: orders.incoming.sit
+        kafkaGroupId: kafka2activemq-sit
+        activeMqDestination: orders.enriched.sit
+        throttle:
+          maxMessages: 80
+          periodMs: 1000
+        retry:
+          maxRedeliveries: 6
+          redeliveryDelayMs: 1200
+          backOffMultiplier: 2.0

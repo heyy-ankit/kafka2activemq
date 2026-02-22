@@ -1,0 +1,41 @@
+profile:
+  name: prod
+  version: "prod-1.0.0"
+
+image:
+  tag: "prod-1.0.0"
+
+replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 75
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+appConfig:
+  kafkaBootstrapServers: "kafka.prod.svc.cluster.local:9092"
+  activeMq:
+    brokerUrl: "tcp://activemq.prod.svc.cluster.local:61616"
+  integration:
+    pipelines:
+      - id: orders-prod
+        enabled: true
+        kafkaTopic: orders.incoming.prod
+        kafkaGroupId: kafka2activemq-prod
+        activeMqDestination: orders.enriched.prod
+        throttle:
+          maxMessages: 60
+          periodMs: 1000
+        retry:
+          maxRedeliveries: 10
+          redeliveryDelayMs: 2000
+          backOffMultiplier: 2.0

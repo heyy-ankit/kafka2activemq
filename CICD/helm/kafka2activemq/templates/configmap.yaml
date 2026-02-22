@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kafka2activemq.fullname" . }}-config
+  labels:
+    {{- include "kafka2activemq.labels" . | nindent 4 }}
+data:
+  application-{{ .Values.profile.name }}.yml: |
+    kafka:
+      bootstrap-servers: {{ .Values.appConfig.kafkaBootstrapServers | quote }}
+
+    activemq:
+      broker-url: {{ .Values.appConfig.activeMq.brokerUrl | quote }}
+      user: {{ .Values.appConfig.activeMq.user | quote }}
+      password: {{ .Values.appConfig.activeMq.password | quote }}
+
+    integration:
+      pipelines:
+{{ toYaml .Values.appConfig.integration.pipelines | indent 8 }}

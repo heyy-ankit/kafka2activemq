@@ -1,0 +1,78 @@
+replicaCount: 1
+
+image:
+  repository: your-registry/kafka2activemq
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext: {}
+securityContext: {}
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+livenessProbe:
+  httpGet:
+    path: /actuator/health
+    port: http
+readinessProbe:
+  httpGet:
+    path: /actuator/health
+    port: http
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+profile:
+  name: dev
+  version: "dev-1"
+
+appConfig:
+  kafkaBootstrapServers: "kafka.dev.svc.cluster.local:9092"
+  activeMq:
+    brokerUrl: "tcp://activemq.dev.svc.cluster.local:61616"
+    user: admin
+    password: admin
+  integration:
+    pipelines:
+      - id: orders
+        enabled: true
+        kafkaTopic: orders.incoming
+        kafkaGroupId: kafka2activemq
+        activeMqDestination: orders.enriched
+        throttle:
+          maxMessages: 50
+          periodMs: 1000
+        retry:
+          maxRedeliveries: 5
+          redeliveryDelayMs: 1000
+          backOffMultiplier: 2.0
